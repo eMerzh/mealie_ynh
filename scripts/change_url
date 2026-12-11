@@ -27,7 +27,7 @@ ynh_config_change_url_nginx
 ynh_script_progression "Updating $app's configuration files..."
 
 # The domain is part of BASE_URL and of the address e-mails are sent from
-ynh_config_add --template=".env" --destination="$install_dir/.env"
+ynh_config_add --template="mealie.env" --destination="$install_dir/.env"
 
 #=================================================
 # START SYSTEMD SERVICE
