@@ -1,0 +1,65 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# INITIALIZE AND STORE SETTINGS
+#=================================================
+
+# Shared by NGINX and Mealie: only NGINX can tell Mealie who is logged in on the SSO
+ynh_app_setting_set_default --key=sso_secret --value="$(ynh_string_random --length=32)"
+
+#=================================================
+# BUILD THE APP
+#=================================================
+ynh_script_progression "Building $app... (this can take several minutes)"
+
+mealie_build
+
+#=================================================
+# SET THE LOGO SHOWN BY YUNOHOST
+#=================================================
+
+mealie_set_logo
+
+#=================================================
+# APP CONFIGURATION
+#=================================================
+ynh_script_progression "Adding $app's configuration files..."
+
+ynh_config_add --template=".env" --destination="$install_dir/.env"
+
+#=================================================
+# SYSTEM CONFIGURATION
+#=================================================
+ynh_script_progression "Adding system configurations related to $app..."
+
+ynh_config_add_nginx
+
+ynh_config_add_systemd
+yunohost service add "$app" --description="Recipe manager and meal planner" --log="$data_dir/mealie.log"
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="start" --wait_until="Uvicorn running on" --log_path="systemd"
+
+#=================================================
+# FINALIZE INSTALLATION
+#=================================================
+ynh_script_progression "Making $admin the administrator of $app..."
+
+mealie_hand_over_seeded_admin
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Installation of $app completed"

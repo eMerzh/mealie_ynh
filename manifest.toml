@@ -1,0 +1,99 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/main/schemas/manifest.v2.schema.json
+
+packaging_format = 2
+
+id = "mealie"
+name = "Mealie"
+description.en = "Manage recipes, plan meals and build shopping lists"
+description.fr = "Gérer des recettes, planifier des repas et créer des listes de courses"
+
+version = "3.32.0~ynh1"
+
+maintainers = ["eMerzh"]
+
+[upstream]
+license = "AGPL-3.0-only"
+website = "https://mealie.io"
+demo = "https://demo.mealie.io"
+admindoc = "https://docs.mealie.io"
+userdoc = "https://docs.mealie.io"
+code = "https://github.com/mealie-recipes/mealie"
+
+[integration]
+yunohost = ">= 12.1.38"
+helpers_version = "2.1"
+# Upstream does not support 32-bit ARM
+architectures = ["amd64", "arm64"]
+multi_instance = true
+
+# Accounts are created from YunoHost's directory, and whoever is logged in on
+# YunoHost is logged in on Mealie
+ldap = true
+sso = true
+
+disk = "3G"
+ram.build = "3G"
+ram.runtime = "500M"
+
+[install]
+    # No 'path' question: Mealie cannot be served from a subpath
+    [install.domain]
+    type = "domain"
+
+    [install.init_main_permission]
+    type = "group"
+    default = "visitors"
+
+    [install.admin]
+    type = "user"
+
+[resources]
+    [resources.sources.main]
+    url = "https://github.com/mealie-recipes/mealie/archive/refs/tags/v3.32.0.tar.gz"
+    sha256 = "c4683ae836ac44ae0025e8c4d7a52892629bbcc5a934c0d524a7c2b46dde6803"
+    autoupdate.strategy = "latest_github_release"
+
+    # Build tool only: it downloads the Python version Mealie requires, which is
+    # newer than Debian's, and installs the dependencies pinned by upstream
+    [resources.sources.uv]
+    amd64.url = "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-x86_64-unknown-linux-gnu.tar.gz"
+    amd64.sha256 = "7102a7a85acbd33cd847451ead0b1e955ce28029e17ddb6bcc2bbc35f8fa2595"
+    arm64.url = "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-aarch64-unknown-linux-gnu.tar.gz"
+    arm64.sha256 = "491d65a789c851fd4c05d7bcd053086bcfd0c949f4bacf80dff267da2d2b16bc"
+    autoupdate.strategy = "latest_github_release"
+    autoupdate.upstream = "https://github.com/astral-sh/uv"
+    autoupdate.asset.amd64 = "^uv-x86_64-unknown-linux-gnu.tar.gz$"
+    autoupdate.asset.arm64 = "^uv-aarch64-unknown-linux-gnu.tar.gz$"
+
+    [resources.system_user]
+    allow_email = true
+
+    [resources.install_dir]
+
+    [resources.data_dir]
+
+    [resources.permissions]
+    # The second URL is the one where the SSO tells Mealie who is logged in
+    main.url = "/"
+    main.additional_urls = ["/api/auth/reverse-proxy"]
+
+    # The rest of the API authenticates with Mealie's own tokens, which the SSO
+    # must leave alone. It is public so that mobile apps and integrations
+    # (Home Assistant...) work even when the web interface is not.
+    api.url = "/api"
+    api.allowed = "visitors"
+    api.show_tile = false
+    api.protected = true
+    api.auth_header = false
+
+    [resources.ports]
+    main.default = 9925
+
+    [resources.apt]
+    # The compiler and the LDAP headers build python-ldap, which ships no wheel.
+    # ffmpeg is used to import recipes from videos.
+    packages = "build-essential, libldap-dev, libsasl2-dev, ffmpeg"
+
+    # Only used to build the web interface
+    [resources.nodejs]
+    version = "26"

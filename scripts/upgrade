@@ -1,0 +1,64 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# STOP SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Stopping $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="stop"
+
+#=================================================
+# REBUILD THE APP
+#=================================================
+ynh_script_progression "Rebuilding $app... (this can take several minutes)"
+
+# Start from scratch, so that an upgrade is built exactly like a fresh install
+ynh_safe_rm "$install_dir/venv"
+ynh_safe_rm "$install_dir/python"
+ynh_safe_rm "$install_dir/nltk_data"
+
+mealie_build
+
+#=================================================
+# SET THE LOGO SHOWN BY YUNOHOST
+#=================================================
+
+mealie_set_logo
+
+#=================================================
+# UPDATE THE APP CONFIGURATION
+#=================================================
+ynh_script_progression "Updating $app's configuration files..."
+
+ynh_config_add --template=".env" --destination="$install_dir/.env"
+
+#=================================================
+# REAPPLY SYSTEM CONFIGURATION
+#=================================================
+ynh_script_progression "Upgrading system configurations related to $app..."
+
+ynh_config_add_nginx
+
+ynh_config_add_systemd
+yunohost service add "$app" --description="Recipe manager and meal planner" --log="$data_dir/mealie.log"
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app's systemd service..."
+
+# Mealie migrates its database itself when it starts
+ynh_systemctl --service="$app" --action="start" --wait_until="Uvicorn running on" --log_path="systemd"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Upgrade of $app completed"
