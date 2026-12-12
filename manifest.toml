@@ -7,7 +7,7 @@ name = "Mealie"
 description.en = "Manage recipes, plan meals and build shopping lists"
 description.fr = "Gérer des recettes, planifier des repas et créer des listes de courses"
 
-version = "3.32.0~ynh1"
+version = "3.33.0~ynh1"
 
 maintainers = ["eMerzh"]
 
@@ -49,8 +49,8 @@ ram.runtime = "500M"
 
 [resources]
     [resources.sources.main]
-    url = "https://github.com/mealie-recipes/mealie/archive/refs/tags/v3.32.0.tar.gz"
-    sha256 = "c4683ae836ac44ae0025e8c4d7a52892629bbcc5a934c0d524a7c2b46dde6803"
+    url = "https://github.com/mealie-recipes/mealie/archive/refs/tags/v3.33.0.tar.gz"
+    sha256 = "b3cfb8bb510a2f031e980241e86fae9e47c71b37b322be190e691f4f157afbe6"
     autoupdate.strategy = "latest_github_release"
 
     # Build tool only: it downloads the Python version Mealie requires, which is

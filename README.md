@@ -3,7 +3,7 @@
 [Mealie](https://mealie.io) is a self-hosted recipe manager and meal planner.
 This package installs it on a [YunoHost](https://yunohost.org) server.
 
-**Shipped version:** 3.32.0~ynh1
+**Shipped version:** 3.33.0~ynh1
 
 ```bash
 sudo yunohost app install <URL of this repository>
